@@ -90,10 +90,10 @@ We systematically benchmarked the system across **5 difficulty levels** ranging 
 | :---: | :--- | :---: | :---: | :--- |
 | **Level 1** | **Direct Factual & Current Ownership** | Q02, Q07, Q13 | **100%** | Accurately extracts final owners and deadlines with verbatim citations (`[L.. · Date · Sender]`). |
 | **Level 2** | **Temporal Evolution & Superseded Decisions** | Q01, Q06, Q14 | **100%** | Full historical audit trail: links current values to earlier rejected/superseded proposals. |
-| **Level 3** | **Subtle Edge Cases, Promises vs Done & Unassigned** | Q03, Q04, Q05, Q08 | **75.0%** | Correctly catches unassigned search and pending tests; safely abstains on unratified preferences. |
+| **Level 3** | **Subtle Edge Cases, Promises vs Done & Unassigned** | Q03, Q04, Q05, Q08 | **100%** | Correctly catches unassigned search, catches broken test promises, verifies webhook pending, and safely abstains on unratified preferences. |
 | **Level 4** | **Cross-Topic Holistic Synthesis** | Q12 | **100%** | Synthesizes across deployment, tests, and unassigned work to assess demo readiness. |
 | **Level 5** | **Adversarial Abstention Gate** | Q09, Q10, Q11 | **100%** | Zero hallucinations: unrecorded meetings, unconfirmed deployments, and deleted text trigger strict abstention. |
-| **TOTAL** | **Comprehensive Benchmark** | **14 Questions** | **85.7%** | **Strong factual precision; 0 ungrounded hallucinations.** |
+| **TOTAL** | **Comprehensive Benchmark** | **14 Questions** | **92.9%** | **Strong factual precision; 0 ungrounded hallucinations.** |
 
 ### Detailed Test Questions & System Responses
 

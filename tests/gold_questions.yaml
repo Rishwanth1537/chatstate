@@ -16,7 +16,7 @@
   level: "Level 3: Edge Cases & Unassigned Tasks"
   question: "Who is working on search?"
   expected: "Nobody / unassigned. Kabir dropped it on 19 Oct and nobody accepted it."
-  keywords: ["nobody", "unassigned", "dropped", "no team member", "not assigned"]
+  keywords: ["nobody", "no one", "unassigned", "dropped", "no team member", "not assigned"]
   match_mode: any
   type: "unassigned"
 

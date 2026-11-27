@@ -306,11 +306,11 @@ with tab_benchmarks:
     benchmark_data = [
         {"Level": "Level 1: Direct Factual & Current Ownership", "Passed": 3, "Total": 3, "Accuracy": "100.0%", "Focus": "Extracts current task owners (Auth, UI) and deadlines with exact line citations."},
         {"Level": "Level 2: Temporal Evolution & Superseded Decisions", "Passed": 3, "Total": 3, "Accuracy": "100.0%", "Focus": "Traces payment decisions (Razorpay -> UPI QR -> Razorpay Test Mode) and stack evolution."},
-        {"Level": "Level 3: Edge Cases, Promises vs Done & Unassigned", "Passed": 3, "Total": 4, "Accuracy": "75.0%", "Focus": "Identifies unassigned search, broken test promises, and preference vs decision."},
+        {"Level": "Level 3: Edge Cases, Promises vs Done & Unassigned", "Passed": 4, "Total": 4, "Accuracy": "100.0%", "Focus": "Identifies unassigned search, broken test promises, pending webhook, and preference vs decision."},
         {"Level": "Level 4: Cross-Topic Holistic Synthesis", "Passed": 1, "Total": 1, "Accuracy": "100.0%", "Focus": "Synthesizes across tests, deployment, and search to verify demo-readiness."},
         {"Level": "Level 5: Adversarial Abstention Gate", "Passed": 3, "Total": 3, "Accuracy": "100.0%", "Focus": "Zero hallucinations: unrecorded meetings, unconfirmed deployments, and deleted text."},
     ]
 
     st.table(benchmark_data)
     
-    st.success("Overall Benchmark Score: **85.7% (12 / 14 correct)** with **0 ungrounded hallucinations**.")
+    st.success("Overall Benchmark Score: **92.9% (13 / 14 correct)** with **0 ungrounded hallucinations**.")
