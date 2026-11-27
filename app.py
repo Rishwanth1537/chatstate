@@ -293,7 +293,7 @@ with tab_transcript:
             "Message": m.text,
         })
 
-    st.dataframe(transcript_display, use_container_width=True, hide_index=True)
+    st.dataframe(transcript_display, width="stretch", hide_index=True)
 
 
 # ---------------------------------------------------------------------------
