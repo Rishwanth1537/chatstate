@@ -2,8 +2,8 @@
 CLI entry point for WhatsApp chat analysis.
 
 Usage:
-  python run.py --chat path/to/chat.txt                 # build, print state view, open Q&A
-  python run.py --chat path/to/chat.txt --ask "..."     # answer single question with citations
+  python run.py --chat path/to/chat.txt                 # build, print state view, open interactive Q&A
+  python run.py --chat path/to/chat.txt --ask "..."     # answer single question with citations & verifier
   python run.py --chat path/to/chat.txt --state-only    # print project state view and exit
   python run.py --chat path/to/chat.txt --json          # machine-readable state and events
   python run.py --chat path/to/chat.txt --date-order dmy|mdy
@@ -16,52 +16,11 @@ import sys
 from pathlib import Path
 
 from chatstate.extract import extract_events
-from chatstate.llm import generate_text, get_provider_info
 from chatstate.parser import parse_chat
+from chatstate.qa import answer_question_verified
 from chatstate.reduce import reduce_all_tracks
 from chatstate.tracks import build_tracks
 from chatstate.view import export_state_view
-
-
-def answer_question(
-    question: str,
-    messages: list,
-    state_md: str,
-    as_of: str,
-) -> str:
-    """Answer question with citations, respecting state view and abstention rules."""
-    transcript_lines = []
-    for m in messages:
-        sender = m.sender or "System"
-        ts_str = m.ts.strftime("%d %b %Y, %I:%M %p") if m.ts else f"{m.raw_date} {m.raw_time}"
-        transcript_lines.append(f"[L{m.line} · {ts_str} · {sender}]: {m.text}")
-
-    context = "\n".join(transcript_lines)
-
-    prompt = f"""You are a precise, objective chat analysis system answering questions based strictly on the WhatsApp group chat transcript and reduced project state view.
-
-Current project status is as of {as_of}.
-
-Rules:
-1. Every factual statement MUST include an inline citation in format: [L<line> · <date> · <sender>].
-2. If the chat transcript does NOT establish the answer, or if an event is unconfirmed/unknown (e.g. meeting happened?, deployment completed?, deleted message text?), say:
-   "The chat doesn't say."
-   followed by any relevant nearest historical context.
-3. Distinguish promises from completion (e.g. saying "I will do tomorrow" is promised, NOT done).
-4. For tasks that were relinquished or unaccepted, report them as unassigned / nobody working on it.
-5. If decisions were superseded (e.g. earlier payment decision overridden by later one), explain the current decision and note what it replaced.
-6. Answer in the same language as the question (English or Hinglish).
-
---- CURRENT PROJECT STATE VIEW ---
-{state_md}
-
---- CHAT TRANSCRIPT ---
-{context}
-
-Question: {question}
-Answer:"""
-
-    return generate_text(prompt, role="main", temperature=0.1)
 
 
 def main():
@@ -127,9 +86,9 @@ def main():
         return
 
     if args.ask:
-        answer = answer_question(args.ask, parsed.messages, state_md, parsed.as_of_label)
+        ans = answer_question_verified(args.ask, parsed.messages, state_md, parsed.as_of_label)
         print(f"\nQuestion: {args.ask}")
-        print(f"Answer: {answer}\n")
+        print(f"Answer: {ans.rendered}\n")
         return
 
     # Default interactive view
@@ -140,8 +99,8 @@ def main():
             q = input("\nAsk a question: ").strip()
             if not q or q.lower() in ("exit", "quit", "q"):
                 break
-            ans = answer_question(q, parsed.messages, state_md, parsed.as_of_label)
-            print(f"\nAnswer:\n{ans}")
+            ans = answer_question_verified(q, parsed.messages, state_md, parsed.as_of_label)
+            print(f"\nAnswer:\n{ans.rendered}")
     except (EOFError, KeyboardInterrupt):
         pass
 
