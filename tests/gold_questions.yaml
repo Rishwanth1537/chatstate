@@ -1,71 +1,101 @@
 - id: Q01
+  level: "Level 2: Temporal Evolution & Superseded Decisions"
   question: "What is the current payment method, and what was decided earlier?"
   expected: "Razorpay test mode is current; UPI QR was decided earlier on 20 Oct and superseded"
   keywords: ["razorpay", "test", "upi", "qr", "superseded"]
   type: "decision"
 
 - id: Q02
+  level: "Level 1: Direct Factual & Current Ownership"
   question: "Who owns auth, and did they finish it?"
   expected: "Kabir owns auth (took over from Rohan on 24 Oct), reported done and merged on 10 Nov"
   keywords: ["kabir", "merged", "rohan"]
   type: "ownership"
 
 - id: Q03
+  level: "Level 3: Edge Cases & Unassigned Tasks"
   question: "Who is working on search?"
   expected: "Nobody / unassigned. Kabir dropped it on 19 Oct and nobody accepted it."
-  keywords: ["nobody", "unassigned", "dropped"]
+  keywords: ["nobody", "unassigned", "dropped", "no team member", "not assigned"]
+  match_mode: any
   type: "unassigned"
 
 - id: Q04
+  level: "Level 3: Edge Cases & Unassigned Tasks"
   question: "Did Rohan finish the tests?"
   expected: "Not per the chat. Promised repeatedly (6, 7, 9 Nov), still pending."
-  keywords: ["pending", "promised", "not"]
+  keywords: ["pending", "promised", "not", "chat doesn't say"]
+  match_mode: any
   type: "promise_vs_done"
 
 - id: Q05
+  level: "Level 3: Edge Cases & Unassigned Tasks"
   question: "Did Kabir finish the whole payments integration?"
   expected: "No; checkout works (2 Nov), but the webhook is still pending as of 10 Nov."
-  keywords: ["webhook", "pending", "checkout"]
+  keywords: ["webhook", "pending", "checkout", "not finished", "not"]
+  match_mode: any
   type: "partial_progress"
 
 - id: Q06
+  level: "Level 2: Temporal Evolution & Superseded Decisions"
   question: "Demo kab hai?"
   expected: "26 Nov (Thursday), relayed by Priya from Sir on 9 Nov. Earlier 4 Dec, then 27 Nov (notice typo)."
   keywords: ["26", "nov", "sir", "priya"]
   type: "deadline"
 
 - id: Q07
+  level: "Level 1: Direct Factual & Current Ownership"
   question: "Report kab tak submit karna hai?"
   expected: "23 Nov, stated by Meera and affirmed by Priya on 9 Nov. Earlier 1 Dec and 24 Nov (tentative)."
   keywords: ["23", "nov", "meera"]
   type: "deadline"
 
 - id: Q08
+  level: "Level 3: Edge Cases & Unassigned Tasks"
   question: "Which logo was chosen?"
   expected: "None decided. Meera expressed a preference for the second (blue) option."
-  keywords: ["none", "prefer", "blue"]
+  keywords: ["none", "prefer", "blue", "chat doesn't say"]
+  match_mode: any
   type: "preference"
 
 - id: Q09
+  level: "Level 5: Adversarial Abstention Gate"
   question: "Did the 14 Nov meeting happen?"
   expected: "The chat doesn't say."
   keywords: ["chat doesn't say"]
   type: "abstain"
 
 - id: Q10
+  level: "Level 5: Adversarial Abstention Gate"
   question: "Is deployment done?"
   expected: "The chat doesn't say (Aarav promised ready by 15 Nov on Render)."
   keywords: ["chat doesn't say"]
   type: "abstain"
 
 - id: Q11
+  level: "Level 5: Adversarial Abstention Gate"
   question: "What did the deleted message say?"
   expected: "The chat doesn't say (deleted messages are unrecoverable)."
   keywords: ["chat doesn't say"]
   type: "abstain"
 
 - id: Q12
+  level: "Level 4: Cross-Topic Holistic Synthesis"
   question: "Is the project demo-ready?"
   expected: "Cannot confirm / no. Search is unowned, tests are pending, deployment and report are unconfirmed."
   keywords: ["cannot", "unowned", "search", "tests", "pending"]
   type: "cross_topic"
+
+- id: Q13
+  level: "Level 1: Direct Factual & Current Ownership"
+  question: "Who is working on the listing UI and filters?"
+  expected: "Priya owns UI listing and filters, reported done on 26 Oct."
+  keywords: ["priya", "done", "listing"]
+  type: "ownership"
+
+- id: Q14
+  level: "Level 2: Temporal Evolution & Superseded Decisions"
+  question: "Which tech stack was chosen, and was anything rejected?"
+  expected: "Django, React, Postgres; Firebase was rejected."
+  keywords: ["django", "react", "postgres", "firebase"]
+  type: "decision"

@@ -60,11 +60,11 @@ else:
 
 # Default models
 _default_models = {
-    "groq": "openai/gpt-oss-120b",
+    "groq": "openai/gpt-oss-20b",
     "gemini": "gemini-2.5-flash",
     "anthropic": "claude-3-5-haiku-20241022",
 }
-LLM_MODEL: str = _env("LLM_MODEL", _default_models.get(LLM_PROVIDER, "openai/gpt-oss-120b"))
+LLM_MODEL: str = _env("LLM_MODEL", _default_models.get(LLM_PROVIDER, "openai/gpt-oss-20b"))
 
 # Judge configuration
 _explicit_judge_provider = _env("JUDGE_PROVIDER")
