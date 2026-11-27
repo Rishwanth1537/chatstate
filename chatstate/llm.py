@@ -1,19 +1,21 @@
 """
 Provider-agnostic LLM wrapper.
 
-Supported providers (selected by LLM_PROVIDER env var):
-  - gemini   : Google Gemini via google-genai SDK  (default)
+Supported providers (selected by LLM_PROVIDER env var or detected key):
+  - groq     : Groq fast inference (e.g. openai/gpt-oss-120b)
+  - gemini   : Google Gemini via google-genai SDK
   - anthropic: Anthropic Claude
 
 The system runs with ONLY ONE provider key set.
-If only one key is present (e.g. GEMINI_API_KEY), it handles extraction, QA,
+If only one key is present (e.g. GROQ_API_KEY or GEMINI_API_KEY), it handles extraction, QA,
 and the claim judge (using a separate prompt at temperature 0.0).
 
 Env vars:
-  LLM_PROVIDER      gemini | anthropic     (default: gemini)
-  LLM_MODEL         model name             (default: gemini-2.5-flash)
-  JUDGE_PROVIDER    gemini | anthropic     (default: same as LLM_PROVIDER)
-  JUDGE_MODEL       model name             (default: same as LLM_MODEL)
+  LLM_PROVIDER      groq | gemini | anthropic   (default: auto-detected from present key)
+  LLM_MODEL         model name                  (default: model for provider)
+  JUDGE_PROVIDER    groq | gemini | anthropic   (default: same as LLM_PROVIDER)
+  JUDGE_MODEL       model name                  (default: same as LLM_MODEL)
+  GROQ_API_KEY
   GEMINI_API_KEY
   ANTHROPIC_API_KEY
 """
@@ -43,35 +45,88 @@ def _env(key: str, default: str = "") -> str:
     return os.environ.get(key, default).strip()
 
 
-# Determine primary provider based on available key or explicit setting
+# Determine primary provider based on explicit setting or available key
 _explicit_provider = _env("LLM_PROVIDER")
 if _explicit_provider:
     LLM_PROVIDER = _explicit_provider.lower()
+elif _env("GROQ_API_KEY"):
+    LLM_PROVIDER = "groq"
 elif _env("GEMINI_API_KEY"):
     LLM_PROVIDER = "gemini"
 elif _env("ANTHROPIC_API_KEY"):
     LLM_PROVIDER = "anthropic"
 else:
-    LLM_PROVIDER = "gemini"
+    LLM_PROVIDER = "groq"
 
 # Default models
-_default_model = "gemini-2.5-flash" if LLM_PROVIDER == "gemini" else "claude-3-5-haiku-20241022"
-LLM_MODEL: str = _env("LLM_MODEL", _default_model)
+_default_models = {
+    "groq": "openai/gpt-oss-120b",
+    "gemini": "gemini-2.5-flash",
+    "anthropic": "claude-3-5-haiku-20241022",
+}
+LLM_MODEL: str = _env("LLM_MODEL", _default_models.get(LLM_PROVIDER, "openai/gpt-oss-120b"))
 
 # Judge configuration
 _explicit_judge_provider = _env("JUDGE_PROVIDER")
 if _explicit_judge_provider:
     JUDGE_PROVIDER = _explicit_judge_provider.lower()
-elif LLM_PROVIDER == "gemini" and _env("ANTHROPIC_API_KEY") and False:
-    # Reserved if valid 2nd key present; otherwise same model separate prompt
-    JUDGE_PROVIDER = "anthropic"
 else:
     JUDGE_PROVIDER = LLM_PROVIDER
 
-JUDGE_MODEL: str = _env("JUDGE_MODEL") or (
-    "claude-3-5-haiku-20241022" if JUDGE_PROVIDER == "anthropic" and LLM_PROVIDER != "anthropic"
-    else LLM_MODEL
-)
+JUDGE_MODEL: str = _env("JUDGE_MODEL") or LLM_MODEL
+
+
+# ---------------------------------------------------------------------------
+# Groq implementation
+# ---------------------------------------------------------------------------
+
+_groq_client_instance = None
+
+def _get_groq_client():
+    global _groq_client_instance
+    if _groq_client_instance is not None:
+        return _groq_client_instance
+
+    try:
+        import groq
+    except ImportError as e:
+        raise ImportError("groq package not installed. Run: pip install groq") from e
+
+    api_key = _env("GROQ_API_KEY")
+    if not api_key:
+        raise EnvironmentError("GROQ_API_KEY is not set. Add it to your .env file.")
+    _groq_client_instance = groq.Groq(api_key=api_key)
+    return _groq_client_instance
+
+
+def _groq_generate_text(
+    prompt: str,
+    model: str,
+    temperature: float = 0.2,
+    json_mode: bool = False,
+    max_retries: int = 3,
+) -> str:
+    client = _get_groq_client()
+    kwargs: dict[str, Any] = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": temperature,
+    }
+    if json_mode:
+        kwargs["response_format"] = {"type": "json_object"}
+
+    for attempt in range(max_retries):
+        try:
+            res = client.chat.completions.create(**kwargs)
+            return (res.choices[0].message.content or "").strip()
+        except Exception as e:
+            err_str = str(e)
+            if "429" in err_str or "503" in err_str or "rate_limit" in err_str.lower():
+                if attempt < max_retries - 1:
+                    time.sleep(2 ** attempt + 1)
+                    continue
+            raise e
+    return ""
 
 
 # ---------------------------------------------------------------------------
@@ -199,7 +254,9 @@ def generate_text(
     provider = JUDGE_PROVIDER if role == "judge" else LLM_PROVIDER
     model = JUDGE_MODEL if role == "judge" else LLM_MODEL
 
-    if provider == "gemini":
+    if provider == "groq":
+        return _groq_generate_text(prompt, model=model, temperature=temperature)
+    elif provider == "gemini":
         return _gemini_generate_text(prompt, model=model, temperature=temperature)
     elif provider == "anthropic":
         return _anthropic_generate_text(prompt, model=model, temperature=temperature)
@@ -232,7 +289,9 @@ def generate_json(
     last_err: Optional[Exception] = None
     for attempt in range(max_retries):
         try:
-            if provider == "gemini":
+            if provider == "groq":
+                raw = _groq_generate_text(full_prompt, model=model, temperature=temperature, json_mode=True)
+            elif provider == "gemini":
                 raw = _gemini_generate_text(full_prompt, model=model, temperature=temperature)
             elif provider == "anthropic":
                 raw = _anthropic_generate_text(full_prompt, model=model, temperature=temperature)
