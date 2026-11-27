@@ -89,7 +89,7 @@ class Event(BaseModel):
     quote: str                          # verbatim substring from cited message
     raw_time_expression: Optional[str] = None
     time_resolved: TimeResolution = Field(default_factory=TimeResolution)
-    source_of_info: Optional[str] = None   # e.g. "sir via Priya"
+    source_of_info: Optional[str] = None   # e.g. "relayed by manager"
 
     # Dynamic payload
     type: EventType

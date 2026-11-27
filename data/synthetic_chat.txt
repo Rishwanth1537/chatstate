@@ -1,0 +1,42 @@
+01/02/2026, 10:15 - Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them. Tap to learn more.
+01/02/2026, 10:16 - Vikram created group "HackNova 2026 Core"
+01/02/2026, 10:16 - Vikram added Neha, Arjun, Tanya, and Dev
+01/02/2026, 10:18 - Vikram: Hey team, welcome to the HackNova 2026 organizing group! We have 4 weeks to pull off the 36-hour hackathon.
+01/02/2026, 10:20 - Neha: Excited! Let's divide initial responsibilities.
+01/02/2026, 10:22 - Vikram: Sounds good. Dev, can you take the registration website?
+01/02/2026, 10:24 - Dev: Sure, I will build the portal on Next.js.
+01/02/2026, 10:25 - Tanya: I will handle branding, badges, and sponsor decks.
+01/02/2026, 10:27 - Arjun: I can take food and catering arrangements.
+01/02/2026, 10:29 - Neha: I will coordinate with faculty for venue permissions and college approvals.
+01/02/2026, 10:35 - Vikram: Initial fest date proposed is 28 February 2026.
+03/02/2026, 14:10 - Neha: Dean said Main Auditorium is booked for alumni meet on 28 Feb. Can we shift date to 5 March?
+03/02/2026, 14:15 - Vikram: Yes, let's target 5 March 2026 then.
+04/02/2026, 11:00 - Tanya: Shared 3 badge design mockups in Drive: Minimalist, Neon Cyberpunk, and Classic Blue.
+04/02/2026, 11:05 - Vikram: I like the Neon Cyberpunk one!
+04/02/2026, 11:10 - Neha: +1 for Neon Cyberpunk, looks very hacker-friendly.
+04/02/2026, 11:12 - Tanya: Great, locking Neon Cyberpunk as our official theme and badge design.
+06/02/2026, 16:30 - Vikram: @Dev how is the registration website looking?
+06/02/2026, 16:32 - Dev: Almost done with frontend. Registration backend kal tak pakka merge kar dunga.
+08/02/2026, 09:20 - Arjun: Guys bad news, my midterms clash with the fest prep week. I cannot take catering anymore, dropping it. Someone else please take it.
+08/02/2026, 09:25 - Vikram: Anyone available to take catering? We need food for 300 participants.
+08/02/2026, 09:28 - Neha: My hands are full with college permissions and budget.
+08/02/2026, 09:30 - Tanya: I am finishing banners and merch printers, cannot do catering right now.
+08/02/2026, 18:00 - Neha: Venue update: Dean rejected Main Auditorium completely due to stage flooring work. We have to use the Student Activity Center (SAC) Ground Pavilion.
+08/02/2026, 18:05 - Vikram: Agreed, SAC Ground Pavilion is confirmed as the hackathon venue.
+10/02/2026, 12:15 - Vikram: @Dev is registration portal deployed?
+10/02/2026, 12:18 - Dev: Ran into CORS issues with Vercel API. Wednesday tak final live ho jayega pakka.
+12/02/2026, 15:40 - Neha: Sir called us for faculty review. Date has to be moved to 8 March 2026 (Sunday) to avoid lab exam clash.
+12/02/2026, 15:45 - Vikram: Confirmed. Final hackathon date is 8 March 2026.
+14/02/2026, 19:10 - Tanya: Sponsor deck sent to 12 tech companies. AWS agreed to provide $5k cloud credits.
+14/02/2026, 19:12 - Vikram: Awesome work Tanya!
+15/02/2026, 11:00 - Dev: Registration website is finally deployed and live at hacknova2026.tech! SSL is verified.
+15/02/2026, 11:05 - Vikram: Verified, live link works smoothly. Good job Dev.
+17/02/2026, 14:00 - Vikram: This message was deleted
+17/02/2026, 14:02 - Vikram: Typo in budget sheet, ignore previous message.
+18/02/2026, 16:00 - Neha: Faculty advisor wants a sync meeting tomorrow 19 Feb at 4 PM in room 302.
+18/02/2026, 16:05 - Vikram: Noted, see you all there.
+21/02/2026, 11:30 - Tanya: T-shirts printer needs payment advance by 25 Feb.
+21/02/2026, 11:35 - Vikram: Approved, Neha will release college advance.
+22/02/2026, 17:00 - Vikram: Current status check: Venue is SAC Ground Pavilion, Date is 8 March, Badges Neon Cyberpunk approved, Registration portal live. But catering is still open and unassigned!
+22/02/2026, 17:05 - Arjun: Sorry guys, still packed with exams.
+22/02/2026, 17:10 - Neha: Let's discuss catering in next meeting.

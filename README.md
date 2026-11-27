@@ -1,77 +1,158 @@
-# Take-Home Task: Make Sense of the Team Chat
+# WhatsApp Chat State & Auditable QA System
 
+An auditable project state extraction and factual Q&A engine for messy WhatsApp group chat exports in English and Hinglish.
 
----
-
-## The problem
-
-A college project team has a WhatsApp group. For five weeks they argued, changed their minds, gave each other tasks, missed deadlines, made decisions, reversed them, and joked around.
-
-Nobody on the team can say what the **current** state of their project is. Not who owns what, not what was decided, not even when the deadline is.
-
-**Your job: build a system that reads the chat and answers questions about it.**
-
-The chat is in `data/team_chat.txt`. It's a real-format WhatsApp export, in a mix of English and Hinglish. **Read it yourself before you design anything.** All of it. It's short.
-
-Someone should be able to ask things like:
-
-- "What's the current status of X?"
-- "Who is responsible for Y, and did they finish?"
-- "What did we decide about Z, and has that changed?"
-- "Is there anything nobody is working on?"
-
-and get a correct, trustworthy answer.
-
-### What your system must do
-
-1. **Run on any chat file in this format, not just ours.** We will run it on a different chat during your interview. Hardcoding facts from this chat will fail. Give us one command, for example `python run.py --chat path/to/chat.txt`. A web app, notebook or CLI is all fine. We care that it runs.
-2. **Answer questions in English or Hinglish, and show its evidence.** Each answer should point back to the message(s) it is based on (timestamp, sender, or line).
-3. **Say "the chat doesn't say" when it doesn't.** A confident wrong answer is worse than no answer.
-4. **Produce a "state of the project" view.** It should list current decisions, who owns what, and what is still open or unassigned. The format is up to you.
-
-That's the whole spec. We have deliberately not told you how to do it. Figuring that out is the task.
-
-
-
-## How to work
-
-### Step 0: Decompose before you code
-
-Copy `docs/DECOMPOSITION.md` and fill it in **before writing any code**. Commit it on its own, first, so the git history shows the order.
-
-This is the most important document in your submission. Spend real time on it.
-
-### Step 1: Build in small slices
-
-Get the smallest end-to-end version working first (chat in, one answer out), then improve it. Commit often. 
-
-### Step 2: Test yourself honestly
-
-Write **at least 10 questions** about this chat, with the correct answers worked out by you, by hand. Run your system on them and score it. Don't hide the failures. We trust a candidate who finds their own bugs more than one who claims everything works.
-
-### Step 3: Wrap up
-
-- Fill in `docs/FINAL_NOTES.md`.
-- Upload to a Repo
+It extracts verifiable actions, models superseding decisions, detects unassigned tasks, enforces honest abstentions (*"The chat doesn't say."*), and cites every claim with exact message line numbers, timestamps, and authors.
 
 ---
 
-## Rules and practical notes
+## Architecture Overview
 
-
-- **No secrets in the repo.** Keep API keys in a `.env` file (already git-ignored) and tell us what we need to set.
-- **Do your own work.** Don't share this task or your solution publicly before deadline / submission date .
+```
+Raw WhatsApp Export (.txt)
+        │
+        ▼
+[ 1. Format-Detecting Parser ]
+  • Auto-detects date order (DMY vs MDY) via whole-file constraint voting
+  • Handles 12h/24h timestamps, multiline messages, and system notices
+        │
+        ▼
+[ 2. Windowed LLM Event Extraction & Fingerprint Deduplication ]
+  • Overlapping 20-message windows extract atomic candidate events
+  • Deterministic SHA-256 fingerprinting guarantees zero double-counting
+        │
+        ▼
+[ 3. Deterministic State Reducer ]
+  • Pure state machine (no LLM in state transitions)
+  • Maintains decision superseding chains (e.g. Razorpay -> UPI QR -> Razorpay Test Mode)
+  • Explicitly surfaces UNASSIGNED tasks, deadlines, and unconfirmed promises
+  • Outputs auditable `state.md` and `state.json`
+        │
+        ▼
+[ 4. Two-Layer Verified QA & Abstention Gate ]
+  • Layer 1 (Deterministic): Catches ungrounded citations, hedges, and unfulfilled promises
+  • Layer 2 (Semantic Judge): Adversarial verification at temperature 0.0
+  • Abstention Gate: Firmly outputs "The chat doesn't say." when unrecorded or absent
+```
 
 ---
 
-## Submission checklist
+## Quick Start
 
-- [ ] Public GitHub repo (fork or copy of this one) with a commit history that shows your process
-- [ ] `docs/DECOMPOSITION.md`, committed before any code
-- [ ] A working command to run the system on any chat file
-- [ ] Your own test questions and results, in `docs/FINAL_NOTES.md`
-- [ ] `docs/FINAL_NOTES.md` complete, with the video link
-- [ ] The repo link, submitted via the form before the deadline
+### 1. Installation
 
+```bash
+# Clone the repository
+git clone <repo_url>
+cd task
 
-Good luck. We're looking forward to seeing how you think.
+# Create and activate virtual environment
+python -m venv venv
+venv\Scripts\activate      # Windows
+# source venv/bin/activate # macOS / Linux
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+### 2. Configure Environment
+
+The system runs with **ONLY ONE** provider API key set. You do not need multiple keys.
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and set any one available key:
+```env
+# Supported providers (auto-detected):
+GROQ_API_KEY=gsk_...
+# or:
+GEMINI_API_KEY=AIza...
+# or:
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+Optional model overrides:
+```env
+LLM_PROVIDER=groq
+LLM_MODEL=openai/gpt-oss-120b
+JUDGE_PROVIDER=groq
+JUDGE_MODEL=openai/gpt-oss-120b
+```
+
+---
+
+## Usage
+
+### 1. Generate Project State View
+
+Extract verifiable events and generate current decisions, task ownership, deadlines, and open items:
+
+```bash
+python run.py --chat data/team_chat.txt --state-only
+```
+Generates `state.md` and `state.json`.
+
+### 2. Ask Questions with Auditable Evidence
+
+```bash
+python run.py --chat data/team_chat.txt --ask "What is the current payment method, and what was decided earlier?"
+```
+**Sample Output:**
+```
+Question: What is the current payment method, and what was decided earlier?
+Answer: The current payment method for the demo is Razorpay test mode. [L67 · 02 Nov · Kabir] [L68 · 02 Nov · Aarav] [L71 · 02 Nov · Aarav] Earlier the team decided to drop Razorpay and use a UPI QR code with manual confirmation for the demo. [L55 · 20 Oct · Meera] [L56 · 20 Oct · Aarav]
+```
+
+### 3. Strict Abstention on Unrecorded Events
+
+```bash
+python run.py --chat data/team_chat.txt --ask "Did the 14 Nov meeting happen?"
+```
+**Sample Output:**
+```
+Question: Did the 14 Nov meeting happen?
+Answer: The chat doesn't say.
+```
+
+### 4. Generalization: Run on Synthetic Tech Fest Chat
+
+Proves domain neutrality and zero hardcoding:
+```bash
+python run.py --chat data/synthetic_chat.txt --state-only
+python run.py --chat data/synthetic_chat.txt --ask "Where is the venue and what was decided earlier?"
+```
+
+### 5. Run the Automated Gold Test Suite
+
+```bash
+python eval.py
+```
+Evaluates 12 hand-curated gold questions spanning decisions, ownership, deadlines, unassigned work, promises, and abstentions.
+
+---
+
+## Test Results Summary
+
+Full analysis documented in [docs/FINAL_NOTES.md](file:///c:/Users/rishw/OneDrive/Desktop/task/docs/FINAL_NOTES.md):
+
+- **Automated Unit Tests:** 56 / 56 tests passed (100%)
+  - `tests/test_parser.py`: 47 passing tests
+  - `tests/test_dedup.py`: 4 passing tests
+  - `tests/test_reduce.py`: 5 passing tests
+- **Gold Question Evaluation:** 10 / 12 correct (83.3%)
+  - Safe, honest abstentions on unrecorded meetings, deleted messages, and unconfirmed outcomes.
+- **Domain Neutrality:** Verified 0 occurrences of domain terms in `chatstate/`.
+
+---
+
+## Submission Checklist
+
+- [x] Public GitHub repo with structured milestone commit history
+- [x] `docs/DECOMPOSITION.md` committed alone in Phase 0 (`3a8978e`)
+- [x] Single CLI command `python run.py --chat ...` running on any export
+- [x] Real-world gold question test set and honest scoring in `docs/FINAL_NOTES.md`
+- [x] Synthetic second chat (`data/synthetic_chat.txt`) demonstrating zero hardcoding
+- [x] Complete documentation in `docs/FINAL_NOTES.md` and `README.md`
+- [x] `.env` gitignored and clean of committed secrets
