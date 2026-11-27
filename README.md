@@ -44,6 +44,9 @@ python run.py --chat data/team_chat.txt --ask "What is the current payment metho
 # Generate and print project state view only (state.md and state.json):
 python run.py --chat data/team_chat.txt --state-only
 
+# Launch Interactive Streamlit Web UI:
+streamlit run app.py
+
 # Export machine-readable JSON state and events:
 python run.py --chat data/team_chat.txt --json
 
